@@ -1,0 +1,376 @@
+@import "tailwindcss";
+
+/* ============================================================
+   LAIPORD — Futuristic design system v2
+   Deep void, electric accents, dramatic display type. Inspired
+   by Linear / Cursor / Modal / Anthropic — high contrast, lots
+   of black, neon-edged glass cards, animated mesh gradient
+   behind everything, cursor-light spotlight on hover.
+   ============================================================ */
+@theme {
+  /* Canvas — deeper black for that "lights off" sci-fi feel */
+  --color-void:        #04060c;
+  --color-void-2:      #0a0d18;
+  --color-ink:         #0e1220;
+  --color-line:        rgba(255, 255, 255, 0.07);
+  --color-line-strong: rgba(255, 255, 255, 0.14);
+
+  /* Brand — gold accent (warm) */
+  --color-gold-200:  #ffe8b3;
+  --color-gold-400:  #ffb84d;
+  --color-gold-500:  #ffa726;
+  --color-gold-600:  #ff7b00;
+  --color-gold-glow: rgba(255, 167, 38, 0.55);
+
+  /* Electric accent (cool) — pairs with gold for the "AI verified"
+     surfaces. Drives the headline highlight and the verified pills. */
+  --color-volt-300:   #a4f9ff;
+  --color-volt-500:   #22d3ee;
+  --color-volt-600:   #06b6d4;
+  --color-volt-glow:  rgba(34, 211, 238, 0.55);
+
+  /* Text */
+  --color-text:       #f5f6fa;
+  --color-text-soft:  rgba(245, 246, 250, 0.72);
+  --color-text-muted: rgba(245, 246, 250, 0.5);
+  --color-text-dim:   rgba(245, 246, 250, 0.32);
+
+  /* Fonts */
+  --font-display: "Outfit", "Inter Tight", system-ui, sans-serif;
+  --font-body:    "Inter Tight", system-ui, sans-serif;
+  --font-mono:    "JetBrains Mono", ui-monospace, monospace;
+
+  /* Easings */
+  --ease-out-quart: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring:    cubic-bezier(0.22, 1.36, 0.36, 1);
+}
+
+/* ─── Base ──────────────────────────────────────────────────── */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--color-void);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+::selection { background: rgba(34, 211, 238, 0.40); color: #fff; }
+a { color: inherit; text-decoration: none; }
+
+/* Animated mesh gradient — slow drifting cyan/gold/violet clouds */
+body::before {
+  content: "";
+  position: fixed; inset: 0;
+  z-index: -3;
+  pointer-events: none;
+  background:
+    radial-gradient(900px circle at 12% 18%, rgba(34, 211, 238, 0.18), transparent 55%),
+    radial-gradient(800px circle at 88% 80%, rgba(255, 123, 0, 0.16), transparent 55%),
+    radial-gradient(700px circle at 50% 50%, rgba(139, 92, 246, 0.10), transparent 70%),
+    radial-gradient(500px circle at 28% 90%, rgba(34, 211, 238, 0.08), transparent 65%);
+  filter: saturate(115%);
+  animation: mesh-drift 22s ease-in-out infinite alternate;
+}
+@keyframes mesh-drift {
+  0%   { transform: translate3d(0,    0,    0) scale(1);   }
+  50%  { transform: translate3d(-2%,  3%,   0) scale(1.06);}
+  100% { transform: translate3d(3%,  -2%,   0) scale(0.97);}
+}
+
+/* Faint grain so flat darks don't band */
+body::after {
+  content: "";
+  position: fixed; inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><filter id='n'><feTurbulence baseFrequency='1.1' numOctaves='2'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.55 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+/* ─── Cursor light — follows the mouse, paints a soft cyan spot.
+   --mx/--my are written by MouseLight.tsx on every rAF. */
+.cursor-light {
+  position: fixed;
+  pointer-events: none;
+  z-index: -2;
+  inset: 0;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(34, 211, 238, 0.10),
+    transparent 50%
+  );
+  transition: opacity .4s ease;
+}
+
+/* ─── Typography ─────────────────────────────────────────────── */
+.font-display { font-family: var(--font-display); }
+.font-mono    { font-family: var(--font-mono); }
+
+/* Headlines use Inter Tight at lower weight + tighter spacing —
+   reads cleaner / more refined than the bombastic Outfit-700 we
+   had before. Same family the rest of the body uses, which makes
+   the page feel unified. */
+.heading-xl {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: clamp(36px, 5.2vw, 72px);
+  line-height: 1.02;
+  letter-spacing: -0.028em;
+}
+.heading-lg {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: clamp(28px, 3.6vw, 48px);
+  line-height: 1.05;
+  letter-spacing: -0.022em;
+}
+.heading-md {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: clamp(20px, 2vw, 26px);
+  line-height: 1.18;
+  letter-spacing: -0.014em;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border: 1px solid rgba(34, 211, 238, 0.30);
+  border-radius: 999px;
+  background: rgba(34, 211, 238, 0.06);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-volt-300);
+  backdrop-filter: blur(6px);
+}
+.eyebrow-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--color-volt-500);
+  box-shadow: 0 0 12px var(--color-volt-glow);
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 0.75; transform: scale(1); }
+  50%      { opacity: 1;    transform: scale(1.22); }
+}
+
+/* Gold + cyan gradient text variants */
+.text-gold {
+  background: linear-gradient(180deg, #ffe8b3 0%, #ffa726 55%, #ff7b00 100%);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+}
+.text-volt {
+  background: linear-gradient(180deg, #a4f9ff 0%, #22d3ee 55%, #06b6d4 100%);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+}
+
+/* Holographic sweep — both gold and volt variants. */
+.shine {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+}
+.shine::after {
+  content: "";
+  position: absolute; inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+  mix-blend-mode: screen;
+  transform: translateX(-110%);
+  animation: shine 5.6s var(--ease-out-quart) 1s infinite;
+  pointer-events: none;
+}
+@keyframes shine {
+  0%, 30% { transform: translateX(-110%); opacity: 0; }
+  40%     { opacity: 1; }
+  72%     { transform: translateX(110%); opacity: 1; }
+  100%    { transform: translateX(110%); opacity: 0; }
+}
+
+/* ─── Glass surfaces — neon-edged ────────────────────────────── */
+.glass {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.012) 100%),
+    rgba(10, 13, 24, 0.55);
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.glass-volt {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(34, 211, 238, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%),
+    rgba(10, 13, 24, 0.7);
+  border: 1px solid rgba(34, 211, 238, 0.22);
+  border-radius: 16px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 0 0 1px rgba(34, 211, 238, 0.06),
+    0 28px 64px -28px rgba(34, 211, 238, 0.18);
+}
+.glass-gold {
+  position: relative;
+  background:
+    linear-gradient(180deg, rgba(255, 167, 38, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%),
+    rgba(10, 13, 24, 0.7);
+  border: 1px solid rgba(255, 167, 38, 0.22);
+  border-radius: 16px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 0 0 1px rgba(255, 167, 38, 0.06),
+    0 28px 64px -28px rgba(255, 123, 0, 0.18);
+}
+
+/* Animated neon border for any card with .neon-edge */
+.neon-edge {
+  position: relative;
+  isolation: isolate;
+}
+.neon-edge::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--neon-angle, 0deg),
+    rgba(34, 211, 238, 0.0),
+    rgba(34, 211, 238, 0.55) 30%,
+    rgba(255, 167, 38, 0.55) 60%,
+    rgba(34, 211, 238, 0.0) 90%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  pointer-events: none;
+  animation: neon-spin 8s linear infinite;
+}
+@property --neon-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes neon-spin {
+  to { --neon-angle: 360deg; }
+}
+
+/* ─── Buttons ─────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 22px;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: filter .2s ease, transform .2s ease, box-shadow .2s ease, background .2s ease, color .2s ease;
+  white-space: nowrap;
+  position: relative;
+  isolation: isolate;
+}
+
+/* Volt CTA — electric cyan with bright halo. The signature button. */
+.btn-volt {
+  background: linear-gradient(180deg, #67e8f9 0%, #22d3ee 55%, #06b6d4 100%);
+  color: #062b3a;
+  text-shadow: 0 1px 0 rgba(167, 243, 255, 0.4);
+  box-shadow:
+    0 8px 28px rgba(34, 211, 238, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(2, 80, 100, 0.3);
+}
+.btn-volt:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+/* Gold pill — the warm secondary action */
+.btn-gold {
+  background: linear-gradient(180deg, #ffe8b3 0%, #ffa726 55%, #ff7b00 100%);
+  color: #1a0a00;
+  text-shadow: 0 1px 0 rgba(255, 232, 200, 0.35);
+  box-shadow:
+    0 8px 28px rgba(255, 123, 0, 0.40),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0 rgba(120, 60, 10, 0.18);
+}
+.btn-gold:hover { filter: brightness(1.06); transform: translateY(-1px); }
+
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.02);
+  border-color: var(--color-line-strong);
+  color: var(--color-text);
+  backdrop-filter: blur(8px);
+}
+.btn-ghost:hover {
+  border-color: rgba(34, 211, 238, 0.55);
+  color: var(--color-volt-300);
+  background: rgba(34, 211, 238, 0.06);
+}
+
+.btn-lg { padding: 14px 26px; font-size: 15px; }
+
+/* ─── Marquee — endless scrolling brand row ───────────────────── */
+.marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.marquee-track {
+  display: inline-flex;
+  gap: 64px;
+  animation: marquee 28s linear infinite;
+  white-space: nowrap;
+  will-change: transform;
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* ─── Magnetic / tilt prep — applied by JS via CSS vars ───────── */
+[data-magnet] {
+  transform: translate(var(--magnet-x, 0px), var(--magnet-y, 0px));
+  transition: transform 0.3s var(--ease-spring);
+}
+
+/* ─── Reveal-on-scroll ─────────────────────────────────────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity .8s var(--ease-out-quart), transform .8s var(--ease-out-quart);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* ─── Reduced motion ─────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  body::before, .shine::after, .eyebrow-dot, .marquee-track, .neon-edge::before {
+    animation: none !important;
+  }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .cursor-light { display: none; }
+}
